@@ -92,23 +92,25 @@ erDiagram
 
 ## 협업 원칙 (NF601)
 
-> 팀원과 합의한 내용으로 수정해 주세요.
-
-- **Branch 전략 (GitHub Flow 기반)**
-  - `master`: 항상 실행 가능한 상태 유지, 직접 커밋 금지 → Merge Request로만 반영
-  - `feature/<기능명>` (예: `feature/accounts`, `feature/books-thread`, `feature/ai-cover`): 기능 단위 개발
-  - `fix/<내용>`: 버그 수정
+- **Branch 전략**: 프로젝트 규모가 작고 2인 팀이라 별도 기능 브랜치 없이 단일 `master` 브랜치에서 작업한다.
+  - `master`는 항상 `python manage.py test`가 통과하는 실행 가능한 상태로 유지한다.
+  - 작업 전 `git pull`로 최신 상태를 받고, 같은 파일(특히 `models.py`, 마이그레이션)을 동시에 수정하지 않도록 담당을 나눈다.
 - **Commit 메시지 규칙**: `타입: 내용` 형식 — `feat`(기능), `fix`(버그), `refactor`, `style`, `docs`, `test`, `chore`
-  - 예) `feat: 쓰레드 좋아요 기능 구현 (F624)`
-- **Commit 시점**: 하나의 요구사항(F6xx) 단위가 동작하고 테스트가 통과했을 때
-- **충돌 방지**: 마이그레이션 파일은 모델 담당자만 생성, 작업 전 `git pull` 필수
+  - 예) `feat: 도서 커뮤니티 ThRead 구현 (F601-F628)`, `docs: 실행 결과 캡처 및 느낀 점 추가`
+- **Commit 시점**: 기능 구현이 끝나 테스트가 통과했을 때, 문서·캡처 등 산출물이 정리되었을 때
+- **제외 파일**: `.gitignore`로 `db.sqlite3`, `media/`, `.env`, `__pycache__/` 등은 커밋하지 않는다.
 
 ### 브랜치 사용 내역 / 커밋 기록
 
 | 브랜치 | 용도 |
 | --- | --- |
-| `master` | 배포/제출용 |
-| _(작성)_ | |
+| `master` | 개발 및 제출 (단일 브랜치) |
+
+| 커밋 | 내용 |
+| --- | --- |
+| `dfd1e9a` | Initial commit (GitLab 프로젝트 생성) |
+| `c094cdf` | feat: 도서 커뮤니티 ThRead 구현 (F601-F628) |
+| `961c577` | docs: 실행 결과 캡처 및 느낀 점 추가 |
 
 <!-- GitLab 커밋 내역 스크린샷 첨부: ![commits](docs/commits.png) -->
 
