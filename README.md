@@ -114,8 +114,92 @@ erDiagram
 
 ## 실행 결과
 
-<!-- 각 요구사항별 실행 화면 캡처를 docs/ 폴더에 저장 후 첨부 -->
-<!-- ![index](docs/index.png) -->
+> 캡처 화면은 `docs/screenshots/`에 있습니다. OpenAI API Key 없이 촬영하여 F625는 위키피디아 요약·사진만 표시되고(대표작 미표시), F626 커버 이미지는 생성되지 않았습니다.
+
+### F607 로그인
+
+![02_login](docs/screenshots/02_login.png)
+![03_login_error](docs/screenshots/03_login_error.png)
+
+### F607 로그인 전후 Navbar 변화
+
+![01_index_logged_out](docs/screenshots/01_index_logged_out.png)
+![06_index_logged_in](docs/screenshots/06_index_logged_in.png)
+
+### F608 로그아웃 / F613 회원탈퇴 (탈퇴 후 메인으로 이동, 로그아웃 상태)
+
+![26_profile_before_withdraw](docs/screenshots/26_profile_before_withdraw.png)
+![27_withdrawn_logged_out](docs/screenshots/27_withdrawn_logged_out.png)
+
+### F609 회원가입 (+F628 관심 장르 다중 선택)
+
+![04_signup](docs/screenshots/04_signup.png)
+![05_signup_done_index_logged_in](docs/screenshots/05_signup_done_index_logged_in.png)
+
+### F610 프로필 (본인: 회원정보 수정·회원탈퇴 버튼)
+
+![21_profile_mine](docs/screenshots/21_profile_mine.png)
+
+### F610·F611 다른 사용자 프로필 팔로우 → 언팔로우
+
+![19_profile_other_follow](docs/screenshots/19_profile_other_follow.png)
+![20_profile_other_unfollow](docs/screenshots/20_profile_other_unfollow.png)
+
+### F612 회원정보 수정
+
+![22_account_update](docs/screenshots/22_account_update.png)
+
+### F614 비밀번호 변경
+
+![23_change_password](docs/screenshots/23_change_password.png)
+
+### F615 도서 목록
+
+![06_index_logged_in](docs/screenshots/06_index_logged_in.png)
+
+### F628 카테고리 필터 (과학 / 해당 도서 없음)
+
+![07_index_filter_science](docs/screenshots/07_index_filter_science.png)
+![08_index_filter_empty](docs/screenshots/08_index_filter_empty.png)
+
+### F616 도서 등록 (유효성 검증 오류 / 입력)
+
+![09_book_create_error](docs/screenshots/09_book_create_error.png)
+![10_book_create](docs/screenshots/10_book_create.png)
+
+### F617·F625 도서 상세 + 작가 정보
+
+![11_book_detail_author_info](docs/screenshots/11_book_detail_author_info.png)
+![13_book_detail_owner](docs/screenshots/13_book_detail_owner.png)
+
+### F618 도서 수정
+
+![12_book_update](docs/screenshots/12_book_update.png)
+
+### F619 도서 삭제 (삭제 후 메인으로 이동)
+
+![25_book_deleted_back_to_index](docs/screenshots/25_book_deleted_back_to_index.png)
+
+### F620 쓰레드 작성
+
+![14_thread_create](docs/screenshots/14_thread_create.png)
+
+### F621 쓰레드 상세 (작성자 시점: 수정·삭제 버튼)
+
+![15_thread_detail_owner](docs/screenshots/15_thread_detail_owner.png)
+
+### F622 쓰레드 수정
+
+![16_thread_update](docs/screenshots/16_thread_update.png)
+
+### F623 쓰레드 삭제 (삭제 후 도서 상세로 이동)
+
+![24_thread_deleted_back_to_book](docs/screenshots/24_thread_deleted_back_to_book.png)
+
+### F624·F627 좋아요, 댓글 (다른 사용자 시점)
+
+![17_thread_detail_other_user](docs/screenshots/17_thread_detail_other_user.png)
+![18_thread_liked_and_commented](docs/screenshots/18_thread_liked_and_commented.png)
 
 ## 학습 내용
 
@@ -128,4 +212,14 @@ erDiagram
 
 ## 느낀 점
 
-<!-- 팀원별로 작성해 주세요. -->
+### 최기영
+
+- **모델 설계가 먼저라는 것**: 처음에는 화면부터 만들고 싶었지만, User–Book–Thread–Comment–Category 사이의 관계를 먼저 정리하고 나니 view와 template은 그 관계를 따라가기만 하면 됐다. 특히 커스텀 User는 프로젝트 시작 시점에 정하지 않으면 나중에 되돌리기 어렵다는 점을 실감했다.
+- **순환 참조 마이그레이션**: `User`는 관심 장르로 `Category`를, `Book`은 작성자로 `User`를 참조하다 보니 두 앱이 서로를 의존하게 되었다. Django가 마이그레이션을 `0001`/`0002`로 나눠서 해결해 주는 것을 보고, 마이그레이션 파일이 단순한 자동 생성물이 아니라 의존성 순서를 담은 설계도라는 것을 이해하게 됐다.
+- **Django가 제공하는 Form을 그대로 쓰면 생기는 일**: 회원정보 수정 폼에서 `UserChangeForm`을 상속했더니, `Meta.fields`에 password가 없어 "비밀번호가 설정되지 않습니다"라는 잘못된 안내가 나왔다. 상속한 클래스가 내부에서 무엇을 하는지 확인해야 한다는 것, 그리고 일반 사용자에게 `is_staff` 같은 필드가 노출되지 않도록 필드를 직접 골라야 한다는 것을 배웠다.
+
+### 나선환
+
+- **권한과 HTTP Method**: 버튼을 숨기는 것만으로는 부족하고, view에서 작성자 확인과 `require_POST` 같은 데코레이터로 막아야 실제로 안전하다는 것을 테스트 코드를 작성하며 확인했다.
+- **외부 API는 실패할 수 있다**: 위키피디아·GPT·DALL-E 호출은 느리거나 실패할 수 있어서, 예외가 나도 도서와 쓰레드 저장은 정상적으로 되도록 처리했다. AI 기능은 "있으면 좋은 부가 기능"으로 설계해야 서비스 전체가 흔들리지 않는다는 점이 인상 깊었다.
+- **아쉬운 점**: 커버 이미지 생성이 요청 안에서 동기적으로 처리되어 쓰레드 작성 후 응답이 오래 걸린다. 다음에는 비동기 작업(Celery 등)으로 분리해 보고 싶다.
