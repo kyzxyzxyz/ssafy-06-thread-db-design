@@ -111,8 +111,11 @@ erDiagram
 | `dfd1e9a` | Initial commit (GitLab 프로젝트 생성) |
 | `c094cdf` | feat: 도서 커뮤니티 ThRead 구현 (F601-F628) |
 | `961c577` | docs: 실행 결과 캡처 및 느낀 점 추가 |
+| `44f3836` | docs: 협업 원칙을 실제 작업 방식에 맞게 수정 |
 
-<!-- GitLab 커밋 내역 스크린샷 첨부: ![commits](docs/commits.png) -->
+**GitLab 커밋 내역**
+
+![GitLab 커밋 내역](docs/commits.png)
 
 ## 실행 결과
 
