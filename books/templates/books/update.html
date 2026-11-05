@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <h1 class="h3 mb-4">도서 수정 페이지</h1>
+    <form method="POST" novalidate>
+      {% csrf_token %}
+      {% url 'books:detail' book.pk as cancel_url %}
+      {% include '_form.html' with form=form submit='제출' cancel_url=cancel_url %}
+    </form>
+  </div>
+</div>
+{% endblock content %}

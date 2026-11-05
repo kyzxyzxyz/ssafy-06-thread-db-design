@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1 class="h3 mb-3">메인 페이지</h1>
+
+<ul class="nav nav-pills small mb-4">
+  <li class="nav-item"><a class="nav-link py-1 {% if not selected %}active{% endif %}" href="{% url 'books:index' %}">전체</a></li>
+  {% for category in categories %}
+    <li class="nav-item">
+      <a class="nav-link py-1 {% if selected == category.pk|stringformat:'s' %}active{% endif %}" href="{% url 'books:index' %}?category={{ category.pk }}">{{ category.name }}</a>
+    </li>
+  {% endfor %}
+</ul>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+  {% for book in books %}
+    <div class="col">
+      <div class="card h-100 book-card shadow-sm">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <h2 class="h6 card-title fw-bold mb-0">{{ book.title }}</h2>
+            {% if book.category %}<span class="badge text-bg-light border">{{ book.category.name }}</span>{% endif %}
+          </div>
+          <p class="text-muted small mb-2">{{ book.author }}</p>
+          <p class="card-text small">{{ book.description }}</p>
+        </div>
+        <div class="card-footer bg-white border-0 pb-3">
+          <a href="{% url 'books:detail' book.pk %}" class="btn btn-primary btn-sm">Detail</a>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <p class="text-muted">등록된 도서가 없습니다.</p>
+  {% endfor %}
+</div>
+{% endblock content %}

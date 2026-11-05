@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    {% if thread.cover_image %}
+      <img src="{{ thread.cover_image.url }}" alt="커버 이미지" class="cover-image mb-3">
+    {% endif %}
+
+    <h1 class="h3">{{ thread.title }}</h1>
+    <p class="small mb-3">
+      <strong>도서:</strong> <a href="{% url 'books:detail' book.pk %}">{{ book.title }}</a>
+      <strong class="ms-2">작성자:</strong> <a href="{% url 'accounts:profile' thread.user.username %}">{{ thread.user.username }}</a>
+      <strong class="ms-2">독서일:</strong> {{ thread.reading_date|date:'Y-m-d' }}
+    </p>
+    <hr>
+    <p>{{ thread.content|linebreaksbr }}</p>
+
+    <p class="small mb-2">♥ {{ thread.like_users.count }} 좋아요</p>
+    {% if request.user.is_authenticated %}
+      <form action="{% url 'books:like' book.pk thread.pk %}" method="POST" class="mb-3">
+        {% csrf_token %}
+        {% if is_liked %}
+          <button type="submit" class="btn btn-outline-success btn-sm">좋아요 취소</button>
+        {% else %}
+          <button type="submit" class="btn btn-success btn-sm">좋아요</button>
+        {% endif %}
+      </form>
+    {% endif %}
+
+    {% if request.user == thread.user %}
+      <div class="d-flex gap-1 border-top pt-3">
+        <a href="{% url 'books:thread_update' book.pk thread.pk %}" class="btn btn-secondary btn-sm">수정</a>
+        <form action="{% url 'books:thread_delete' book.pk thread.pk %}" method="POST" onsubmit="return confirm('쓰레드를 삭제하시겠습니까?');">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger btn-sm">삭제</button>
+        </form>
+      </div>
+    {% endif %}
+
+    <div class="border-top mt-3 pt-3">
+      <h2 class="h5">댓글</h2>
+      <ul class="list-unstyled">
+        {% for comment in comments %}
+          <li class="d-flex flex-wrap align-items-center gap-2 mb-2 small">
+            <span>{{ comment.content }}</span>
+            <span class="text-muted">작성자: <a href="{% url 'accounts:profile' comment.user.username %}">{{ comment.user.username }}</a></span>
+            {% if request.user == comment.user %}
+              <form action="{% url 'books:comment_delete' book.pk thread.pk comment.pk %}" method="POST">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm py-0">삭제</button>
+              </form>
+            {% endif %}
+          </li>
+        {% empty %}
+          <li class="text-muted small">작성된 댓글이 없습니다.</li>
+        {% endfor %}
+      </ul>
+
+      {% if request.user.is_authenticated %}
+        <h3 class="h6">댓글 작성</h3>
+        <form action="{% url 'books:comment_create' book.pk thread.pk %}" method="POST" class="d-flex gap-2" style="max-width: 480px;">
+          {% csrf_token %}
+          {{ comment_form.content }}
+          <button type="submit" class="btn btn-outline-secondary btn-sm text-nowrap">전송</button>
+        </form>
+      {% else %}
+        <p class="small text-muted"><a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">로그인</a> 후 댓글을 작성할 수 있습니다.</p>
+      {% endif %}
+    </div>
+
+    <div class="border-top mt-3 pt-3">
+      <a href="{% url 'books:detail' book.pk %}" class="btn btn-secondary btn-sm">BACK</a>
+    </div>
+  </div>
+</div>
+{% endblock content %}

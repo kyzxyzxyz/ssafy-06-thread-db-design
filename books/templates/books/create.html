@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <h1 class="h3 mb-4">도서 등록 페이지</h1>
+    <form method="POST" novalidate>
+      {% csrf_token %}
+      {% url 'books:index' as cancel_url %}
+      {% include '_form.html' with form=form submit='제출' cancel_url=cancel_url %}
+    </form>
+    <p class="form-text mt-3">도서를 등록하면 AI가 작가 정보를 자동으로 생성합니다. (잠시 시간이 걸릴 수 있습니다)</p>
+  </div>
+</div>
+{% endblock content %}

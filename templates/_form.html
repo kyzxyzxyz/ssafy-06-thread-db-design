@@ -1,0 +1,31 @@
+{% comment %}
+  공통 Form 렌더링 partial
+  사용법: {% include '_form.html' with form=form submit='저장' cancel_url=... %}
+{% endcomment %}
+{% if form.non_field_errors %}
+  <div class="alert alert-danger py-2">
+    {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+  </div>
+{% endif %}
+{% for field in form.visible_fields %}
+  <div class="mb-3">
+    {% if field.label %}<label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>{% endif %}
+    {% if field.widget_type == 'checkboxselectmultiple' %}
+      <div>
+        {% for checkbox in field %}
+          <div class="form-check form-check-inline">
+            {{ checkbox.tag }}
+            <label class="form-check-label" for="{{ checkbox.id_for_label }}">{{ checkbox.choice_label }}</label>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      {{ field }}
+    {% endif %}
+    {% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
+    {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+  </div>
+{% endfor %}
+{% for field in form.hidden_fields %}{{ field }}{% endfor %}
+<button type="submit" class="btn btn-success">{{ submit|default:'제출' }}</button>
+{% if cancel_url %}<a href="{{ cancel_url }}" class="btn btn-outline-secondary">취소</a>{% endif %}

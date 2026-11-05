@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card mb-4">
+  <div class="card-header bg-white">
+    <h1 class="h4 mb-0">{{ person.username }}님의 프로필</h1>
+  </div>
+  <div class="card-body">
+    <div class="row g-4">
+      <div class="col-md-3 text-center">
+        {% if person.profile_image %}
+          <img src="{{ person.profile_image.url }}" alt="프로필 사진" class="rounded-circle profile-img">
+        {% else %}
+          <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center profile-img-placeholder">👤</div>
+        {% endif %}
+      </div>
+      <div class="col-md-9">
+        <dl class="row mb-0 small">
+          <dt class="col-sm-4">아이디</dt><dd class="col-sm-8">{{ person.username }}</dd>
+          <dt class="col-sm-4">이메일</dt><dd class="col-sm-8">{{ person.email|default:'-' }}</dd>
+          <dt class="col-sm-4">이름</dt><dd class="col-sm-8">{{ person.last_name }}{{ person.first_name }}{% if not person.last_name and not person.first_name %}-{% endif %}</dd>
+          <dt class="col-sm-4">성별</dt><dd class="col-sm-8">{{ person.get_gender_display|default:'-' }}</dd>
+          <dt class="col-sm-4">나이</dt><dd class="col-sm-8">{{ person.age|default_if_none:'-' }}</dd>
+          <dt class="col-sm-4">주간 평균 독서 시간</dt><dd class="col-sm-8">{% if person.weekly_avg_reading_time is not None %}{{ person.weekly_avg_reading_time }}시간{% else %}-{% endif %}</dd>
+          <dt class="col-sm-4">연간 독서량</dt><dd class="col-sm-8">{% if person.annual_reading_amount is not None %}{{ person.annual_reading_amount }}권{% else %}-{% endif %}</dd>
+          <dt class="col-sm-4">관심 장르</dt>
+          <dd class="col-sm-8">
+            {% for category in person.interested_categories.all %}
+              <span class="badge text-bg-light border">{{ category.name }}</span>
+            {% empty %}-{% endfor %}
+          </dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="card-body border-top">
+    <p class="mb-1">팔로워 : {{ person.followers.count }}</p>
+    <p class="mb-0">팔로잉 : {{ person.followings.count }}</p>
+  </div>
+  {% if request.user.is_authenticated %}
+    <div class="card-footer bg-white">
+      {% if request.user == person %}
+        <a href="{% url 'accounts:update' %}" class="btn btn-sm btn-outline-secondary">회원정보 수정</a>
+        <form action="{% url 'accounts:delete' %}" method="POST" class="d-inline" onsubmit="return confirm('정말 탈퇴하시겠습니까?');">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-outline-danger">회원탈퇴</button>
+        </form>
+      {% else %}
+        <form action="{% url 'accounts:follow' person.pk %}" method="POST">
+          {% csrf_token %}
+          {% if is_following %}
+            <button type="submit" class="btn btn-sm btn-outline-success">언팔로우</button>
+          {% else %}
+            <button type="submit" class="btn btn-sm btn-success">팔로우</button>
+          {% endif %}
+        </form>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+
+<h2 class="h5">작성한 쓰레드</h2>
+<ul class="list-group">
+  {% for thread in threads %}
+    <li class="list-group-item d-flex justify-content-between">
+      <a href="{% url 'books:thread_detail' thread.book.pk thread.pk %}">{{ thread.title }}</a>
+      <span class="text-muted small">{{ thread.book.title }}</span>
+    </li>
+  {% empty %}
+    <li class="list-group-item text-muted">작성한 쓰레드가 없습니다.</li>
+  {% endfor %}
+</ul>
+{% endblock content %}

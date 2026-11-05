@@ -1,0 +1,8 @@
+asgiref==3.9.1
+Django==5.2.4
+openai==3.46.0
+pillow==11.3.0
+python-dotenv==1.2.2
+requests==2.32.4
+sqlparse==0.5.3
+tzdata==2025.2

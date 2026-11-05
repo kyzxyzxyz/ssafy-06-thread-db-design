@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <h1 class="h3 mb-4">회원정보 수정</h1>
+    <form method="POST" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      {% include '_form.html' with form=form submit='저장' %}
+    </form>
+    <p class="mt-3"><a href="{% url 'accounts:change_password' %}">비밀번호 변경</a></p>
+  </div>
+</div>
+{% endblock content %}

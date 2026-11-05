@@ -1,93 +1,131 @@
-# 06-pjt
+# 06-pjt · 관계형 DB 설계 — ThRead (도서 감상 공유 커뮤니티)
 
+AI 기반 도서 분석과 창작 지원 통합 솔루션 서비스의 6회차 프로젝트입니다.
+도서 데이터와 도서에 대한 감상(쓰레드)을 생성·조회·수정·삭제하고, 회원·팔로우·좋아요·댓글·카테고리 기능을 제공하는 Django 웹 애플리케이션입니다.
 
+## 실행 방법
 
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://lab.ssafy.com/sunhwan5852/06-pjt.git
-git branch -M master
-git push -uf origin master
+```bash
+python -m venv venv
+source venv/Scripts/activate        # Windows Git Bash
+pip install -r requirements.txt
+cp .env.example .env                 # (선택) OPENAI_API_KEY 입력
+python manage.py migrate             # 카테고리 7종이 데이터 마이그레이션으로 자동 생성됨
+python manage.py runserver
+python manage.py test                # 17개 테스트
 ```
 
-## Integrate with your tools
+- 개발 환경: Python 3.11, Django 5.2, Bootstrap 5.3
+- `OPENAI_API_KEY`가 비어 있으면 AI 기능(F625 GPT 요약, F626 커버 이미지)은 건너뛰고 나머지 기능은 정상 동작합니다. (F625는 이 경우 위키피디아 요약만 저장)
+- SSAFY 제공 프록시 등 별도 엔드포인트를 사용할 때는 `.env`에 `OPENAI_BASE_URL`을 지정합니다.
 
-* [Set up project integrations](https://lab.ssafy.com/sunhwan5852/06-pjt/-/settings/integrations)
+## 프로젝트 구조
 
-## Collaborate with your team
+```
+06-pjt/
+├─ mypjt/          # 프로젝트 설정 (settings, urls)
+├─ accounts/       # 사용자: 커스텀 User, 로그인/로그아웃/회원가입/프로필/팔로우/수정/탈퇴/비밀번호 변경
+├─ books/          # 도서, 쓰레드, 댓글, 카테고리 / ai.py (위키피디아·GPT·DALL-E 연동)
+├─ templates/      # base.html(공통 Navbar), _form.html(공통 Form 렌더링)
+└─ live_codes/     # 수업 라이브 코드 (참고용)
+```
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+## 모델 설계 (ERD)
 
-## Test and Deploy
+```mermaid
+erDiagram
+    User ||--o{ Book : "작성 (1:N)"
+    User ||--o{ Thread : "작성 (1:N)"
+    User ||--o{ Comment : "작성 (1:N)"
+    Book ||--o{ Thread : "N:1"
+    Thread ||--o{ Comment : "N:1"
+    Category ||--o{ Book : "1:N"
+    User }o--o{ User : "follow (M:N)"
+    User }o--o{ Thread : "like (M:N)"
+    User }o--o{ Category : "관심 장르 (M:N)"
+```
 
-Use the built-in continuous integration in GitLab.
+| 모델 | 주요 필드 |
+| --- | --- |
+| `accounts.User` (AbstractUser 상속) | username, password, email, last_name, first_name, gender, age, weekly_avg_reading_time, annual_reading_amount, profile_image, followings(M:N self), interested_categories(M:N) |
+| `books.Book` | title, description, customer_review_rank, author, user(FK), category(FK), author_info, author_works, author_image_url |
+| `books.Thread` | title, content, reading_date, created_at, updated_at, book(FK), user(FK), like_users(M:N), cover_image |
+| `books.Comment` | thread(FK), user(FK), content, created_at |
+| `books.Category` | name (소설/시/희곡, 경제/경영, 자기계발, 인문/교양, 취미/실용, 어린이/청소년, 과학) |
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+## 주요 기능 / URL
 
-***
+| 번호 | 기능 | URL | 허용 Method |
+| --- | --- | --- | --- |
+| F607 | 로그인 | `/accounts/login/` | GET, POST |
+| F608 | 로그아웃 | `/accounts/logout/` | POST |
+| F609 | 회원가입 (+자동 로그인) | `/accounts/signup/` | GET, POST |
+| F610 | 프로필 | `/accounts/profile/<username>/` | GET |
+| F611 | 팔로우/언팔로우 | `/accounts/<user_pk>/follow/` | POST |
+| F612 | 회원정보 수정 | `/accounts/update/` | GET, POST |
+| F613 | 회원탈퇴 | `/accounts/delete/` | POST |
+| F614 | 비밀번호 변경 (세션 유지) | `/accounts/password/` | GET, POST |
+| F615 | 도서 목록 (+카테고리 필터) | `/` , `/?category=<pk>` | GET |
+| F616 | 도서 등록 | `/create/` | GET, POST |
+| F617 | 도서 상세 | `/<pk>/` | GET |
+| F618 | 도서 수정 | `/<pk>/update/` | GET, POST |
+| F619 | 도서 삭제 | `/<pk>/delete/` | POST |
+| F620 | 쓰레드 작성 | `/<pk>/threads/create/` | GET, POST |
+| F621 | 쓰레드 상세 | `/<pk>/threads/<thread_pk>/` | GET |
+| F622 | 쓰레드 수정 | `/<pk>/threads/<thread_pk>/update/` | GET, POST |
+| F623 | 쓰레드 삭제 | `/<pk>/threads/<thread_pk>/delete/` | POST |
+| F624 | 좋아요/취소 | `/<pk>/threads/<thread_pk>/like/` | POST |
+| F627 | 댓글 작성 / 삭제 | `/<pk>/threads/<thread_pk>/comments/`, `.../comments/<comment_pk>/delete/` | POST |
 
-# Editing this README
+- **NF602 URL 구성**: 모든 URL은 `app_name` + `name`으로 관리하고, 템플릿·뷰에서는 `{% url %}` / `redirect('app:name')`만 사용합니다.
+- **NF603 HTTP Method**: `require_safe`, `require_POST`, `require_http_methods`로 허용 메서드만 처리합니다. (예: 로그아웃·삭제에 GET 요청 시 405)
+- **권한**: 생성/수정 화면은 `login_required`, 수정·삭제는 작성자 본인만 가능 (타인은 403 또는 상세 페이지로 redirect). 로그인 후 `next` 파라미터는 같은 호스트일 때만 이동합니다.
+- **회원정보 수정 폼**: `UserChangeForm`을 상속하되 `is_staff`, `is_superuser`, `groups` 등 일반 사용자가 접근하면 안 되는 필드는 노출하지 않습니다.
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+### 심화 (F625 ~ F628)
 
-## Suggestions for a good README
+- **F625 작가 정보**: 도서 등록 시(또는 저자 변경 시) 위키피디아 REST API로 작가 요약·사진을 검색 → `gpt-5-nano`에 JSON 형식(`author_info`, `author_works`)으로 요청 → Book에 저장, 상세 페이지에 안내 문구와 함께 출력.
+- **F626 커버 이미지**: 쓰레드 작성 시 `gpt-5-nano`로 도서 제목·저자·감상 감정 기반 키워드 5개 추출 → 프롬프트 작성 → `dall-e-3`로 이미지 생성 → `media/thread_covers/`에 저장 후 `cover_image` 필드에 기록.
+- **F627 댓글**: Comment 모델, 쓰레드 상세에서 목록/작성, 작성자 프로필 링크, 본인 댓글만 삭제 버튼.
+- **F628 카테고리**: Category 모델(데이터 마이그레이션으로 7종 생성), User와 M:N(회원가입·수정 시 다중 선택, 프로필에 출력), Book과 1:N(등록 시 선택, 목록 필터).
+- 외부 API 호출이 실패해도 예외를 잡아 도서/쓰레드 저장은 정상 진행됩니다.
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+## 협업 원칙 (NF601)
 
-## Name
-Choose a self-explaining name for your project.
+> 팀원과 합의한 내용으로 수정해 주세요.
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+- **Branch 전략 (GitHub Flow 기반)**
+  - `master`: 항상 실행 가능한 상태 유지, 직접 커밋 금지 → Merge Request로만 반영
+  - `feature/<기능명>` (예: `feature/accounts`, `feature/books-thread`, `feature/ai-cover`): 기능 단위 개발
+  - `fix/<내용>`: 버그 수정
+- **Commit 메시지 규칙**: `타입: 내용` 형식 — `feat`(기능), `fix`(버그), `refactor`, `style`, `docs`, `test`, `chore`
+  - 예) `feat: 쓰레드 좋아요 기능 구현 (F624)`
+- **Commit 시점**: 하나의 요구사항(F6xx) 단위가 동작하고 테스트가 통과했을 때
+- **충돌 방지**: 마이그레이션 파일은 모델 담당자만 생성, 작업 전 `git pull` 필수
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+### 브랜치 사용 내역 / 커밋 기록
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+| 브랜치 | 용도 |
+| --- | --- |
+| `master` | 배포/제출용 |
+| _(작성)_ | |
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+<!-- GitLab 커밋 내역 스크린샷 첨부: ![commits](docs/commits.png) -->
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+## 실행 결과
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+<!-- 각 요구사항별 실행 화면 캡처를 docs/ 폴더에 저장 후 첨부 -->
+<!-- ![index](docs/index.png) -->
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+## 학습 내용
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+- **커스텀 User 모델**: 프로젝트 시작 시 `AbstractUser`를 상속하고 `AUTH_USER_MODEL`을 지정해야 하며, 다른 모델에서는 `settings.AUTH_USER_MODEL`/`get_user_model()`로 참조한다.
+- **N:1 관계**: `ForeignKey`와 `related_name`(`book.threads`, `thread.comments`)으로 역참조를 읽기 쉽게 만들 수 있다.
+- **M:N 관계**: 팔로우는 `ManyToManyField('self', symmetrical=False)`, 좋아요는 User–Thread 중개 테이블로 구현했다. `add()` / `remove()`로 토글한다.
+- **순환 참조 마이그레이션**: `accounts.User → books.Category`, `books.Book → accounts.User`가 서로를 참조하여 Django가 마이그레이션을 `0001`/`0002`로 자동 분리했다.
+- **Django Form**: `AuthenticationForm`, `UserCreationForm`, `UserChangeForm`, `PasswordChangeForm`을 상속해 재사용하고, `update_session_auth_hash`로 비밀번호 변경 후에도 로그인이 유지되도록 했다.
+- **ModelForm `commit=False`**: 폼에 없는 작성자(user), 도서(book) 정보를 채운 후 저장한다.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+## 느낀 점
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+<!-- 팀원별로 작성해 주세요. -->
